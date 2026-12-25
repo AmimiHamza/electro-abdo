@@ -4,10 +4,11 @@ import { storeConfig } from "@/config/store.config";
 import Link from "next/link";
 
 interface PageProps {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }
 
-export default async function AboutPage({ params }: PageProps) {
+export default async function AboutPage(props: PageProps) {
+  const params = await props.params;
   const { locale } = params;
   const t = await getTranslations({ locale, namespace: "about" });
   const loc = locale as "fr" | "ar" | "en";

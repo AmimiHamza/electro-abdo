@@ -7,7 +7,7 @@ import { X, ShoppingCart, Minus, Plus, Trash2, MessageCircle, ShoppingBag } from
 import { useTranslations } from "next-intl";
 import { useCartStore } from "@/stores/cartStore";
 import { useCartDrawerStore } from "@/stores/cartDrawerStore";
-import { whatsappUrl } from "@/lib/utils";
+import { buildWhatsAppOrderUrl } from "@/lib/whatsapp";
 import { storeConfig } from "@/config/store.config";
 
 interface CartDrawerProps {
@@ -21,21 +21,6 @@ export function CartDrawer({ locale }: CartDrawerProps) {
 
   const total = totalItems();
   const price = totalPrice();
-
-  const generateWhatsAppMessage = () => {
-    const storeName = storeConfig.storeName;
-    const lines = items.map(
-      (item) => `${item.quantity}x ${item.name} — ${(item.price * item.quantity).toLocaleString()} ${storeConfig.currency}`
-    );
-    const message = [
-      `🛒 Nouvelle commande — ${storeName}`,
-      `─────────────────`,
-      ...lines,
-      `─────────────────`,
-      `💰 Total: ${price.toLocaleString()} ${storeConfig.currency}`,
-    ].join("\n");
-    return whatsappUrl(storeConfig.whatsappNumber, message);
-  };
 
   return (
     <AnimatePresence>
@@ -182,7 +167,7 @@ export function CartDrawer({ locale }: CartDrawerProps) {
 
                 {/* WhatsApp order */}
                 <Link
-                  href={generateWhatsAppMessage()}
+                  href={buildWhatsAppOrderUrl(items, locale as "fr" | "ar" | "en")}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={close}

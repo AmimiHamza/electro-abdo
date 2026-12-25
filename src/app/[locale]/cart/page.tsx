@@ -6,7 +6,7 @@ import { ShoppingBag, Minus, Plus, Trash2, MessageCircle, ArrowLeft } from "luci
 import { useTranslations } from "next-intl";
 import { motion, AnimatePresence } from "framer-motion";
 import { useCartStore } from "@/stores/cartStore";
-import { whatsappUrl } from "@/lib/utils";
+import { buildWhatsAppOrderUrl } from "@/lib/whatsapp";
 import { storeConfig } from "@/config/store.config";
 import { useParams } from "next/navigation";
 
@@ -18,22 +18,6 @@ export default function CartPage() {
 
   const total = totalItems();
   const price = totalPrice();
-
-  const generateWhatsAppMessage = () => {
-    const storeName = storeConfig.storeName;
-    const lines = items.map(
-      (item) =>
-        `${item.quantity}x ${item.name} — ${(item.price * item.quantity).toLocaleString()} ${storeConfig.currency}`
-    );
-    const message = [
-      `🛒 Nouvelle commande — ${storeName}`,
-      `─────────────────`,
-      ...lines,
-      `─────────────────`,
-      `💰 Total: ${price.toLocaleString()} ${storeConfig.currency}`,
-    ].join("\n");
-    return whatsappUrl(storeConfig.whatsappNumber, message);
-  };
 
   if (items.length === 0) {
     return (
@@ -185,7 +169,7 @@ export default function CartPage() {
 
             <div className="mt-4 space-y-3">
               <Link
-                href={generateWhatsAppMessage()}
+                href={buildWhatsAppOrderUrl(items, locale as "fr" | "ar" | "en")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn py-4 text-sm bg-green-500 hover:bg-green-600 text-white flex items-center justify-center gap-2 rounded-xl font-bold transition-colors w-full"

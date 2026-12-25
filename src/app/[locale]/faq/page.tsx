@@ -4,10 +4,11 @@ import { HelpCircle } from "lucide-react";
 import { FAQAccordion } from "@/components/ui/FAQAccordion";
 
 interface PageProps {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }
 
-export default async function FAQPage({ params }: PageProps) {
+export default async function FAQPage(props: PageProps) {
+  const params = await props.params;
   const { locale } = params;
   const t = await getTranslations({ locale, namespace: "faq" });
 

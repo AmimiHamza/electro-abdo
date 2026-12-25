@@ -19,11 +19,12 @@ function getString(val: string | string[] | undefined, fallback = ""): string {
 }
 
 interface PageProps {
-  params: { locale: string; slug: string };
-  searchParams: SearchParams;
+  params: Promise<{ locale: string; slug: string }>;
+  searchParams: Promise<SearchParams>;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
+  const params = await props.params;
   const category = await prisma.category
     .findUnique({ where: { slug: params.slug } })
     .catch(() => null);
@@ -37,7 +38,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return { title: name };
 }
 
-export default async function CategoryPage({ params, searchParams }: PageProps) {
+export default async function CategoryPage(props: PageProps) {
+  const params = await props.params;
+  const searchParams = await props.searchParams;
   const { locale, slug } = params;
   const t = await getTranslations({ locale, namespace: "filters" });
   const tNav = await getTranslations({ locale, namespace: "nav" });

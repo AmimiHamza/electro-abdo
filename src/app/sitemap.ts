@@ -2,15 +2,21 @@ import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { storeConfig } from "@/config/store.config";
 
+// Read live data on every request instead of freezing it at build time
+export const dynamic = "force-dynamic";
+
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://electroabdo.ma";
 const locales = storeConfig.supportedLocales;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Let a database error surface: crawlers retry a failed sitemap, but would
+  // treat one without products as real
   const [categories, products] = await Promise.all([
-    prisma.category.findMany({ select: { slug: true } }).catch(() => []),
-    prisma.product
-      .findMany({ where: { isVisible: true }, select: { id: true, updatedAt: true } })
-      .catch(() => []),
+    prisma.category.findMany({ select: { slug: true } }),
+    prisma.product.findMany({
+      where: { isVisible: true },
+      select: { id: true, updatedAt: true },
+    }),
   ]);
 
   const staticRoutes: MetadataRoute.Sitemap = [];

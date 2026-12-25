@@ -19,8 +19,10 @@ export default function FavoritesPage() {
     const lines = items.map(
       (item) => `• ${item.name} — ${item.price.toLocaleString()} ${storeConfig.currency}`
     );
+    const heading =
+      locale === "ar" ? "قائمة مفضلاتي" : locale === "en" ? "My favorites" : "Ma liste de favoris";
     const message = [
-      `❤️ Ma liste de favoris — ${storeConfig.storeName}`,
+      `❤️ ${heading} — ${storeConfig.storeName}`,
       `─────────────────`,
       ...lines,
     ].join("\n");

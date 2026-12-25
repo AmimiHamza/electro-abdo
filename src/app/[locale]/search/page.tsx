@@ -16,16 +16,19 @@ function getString(val: string | string[] | undefined, fallback = ""): string {
 }
 
 interface PageProps {
-  params: { locale: string };
-  searchParams: SearchParams;
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<SearchParams>;
 }
 
-export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
+  const searchParams = await props.searchParams;
   const q = getString(searchParams.q);
   return { title: q ? `"${q}"` : "Recherche" };
 }
 
-export default async function SearchPage({ params, searchParams }: PageProps) {
+export default async function SearchPage(props: PageProps) {
+  const params = await props.params;
+  const searchParams = await props.searchParams;
   const { locale } = params;
   const t = await getTranslations({ locale, namespace: "search" });
 
@@ -44,12 +47,12 @@ export default async function SearchPage({ params, searchParams }: PageProps) {
     ? {
         isVisible: true,
         OR: [
-          { name_fr: { contains: q } },
-          { name_ar: { contains: q } },
-          { name_en: { contains: q } },
-          { brand: { contains: q } },
-          { tags: { contains: q } },
-          { description_fr: { contains: q } },
+          { name_fr: { contains: q, mode: "insensitive" as const } },
+          { name_ar: { contains: q, mode: "insensitive" as const } },
+          { name_en: { contains: q, mode: "insensitive" as const } },
+          { brand: { contains: q, mode: "insensitive" as const } },
+          { tags: { contains: q, mode: "insensitive" as const } },
+          { description_fr: { contains: q, mode: "insensitive" as const } },
         ],
       }
     : { isVisible: true };

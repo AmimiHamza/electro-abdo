@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { isOfferExpired, isOfferScheduled } from "@/lib/offers";
 import { Plus, Pencil, Trash2, Loader2, X, Check, Search } from "lucide-react";
 import { useAdminT } from "@/hooks/useAdminT";
 import type { AdminTranslationKey } from "@/i18n/admin";
@@ -453,7 +454,8 @@ export default function OffersPage() {
             </thead>
             <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
               {offers.map((offer) => {
-                const isExpired = new Date(offer.endDate) < new Date();
+                const isExpired = isOfferExpired(offer.endDate);
+                const isScheduled = offer.isActive && isOfferScheduled(offer.startDate);
                 return (
                   <tr
                     key={offer.id}
@@ -466,13 +468,15 @@ export default function OffersPage() {
                       {offer.discount ? `${offer.discount}%` : "—"}
                     </td>
                     <td className="px-4 py-3 text-gray-600 dark:text-gray-400">
-                      {new Date(offer.endDate).toLocaleDateString()}
+                      {new Date(offer.endDate).toLocaleDateString(undefined, { timeZone: "UTC" })}
                     </td>
                     <td className="px-4 py-3">
                       <span
                         className={`text-xs font-semibold px-2 py-1 rounded-full ${
                           isExpired
                             ? "bg-gray-100 text-gray-500"
+                            : isScheduled
+                            ? "bg-blue-100 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400"
                             : offer.isActive
                             ? "bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400"
                             : "bg-yellow-100 text-yellow-700"
@@ -480,6 +484,8 @@ export default function OffersPage() {
                       >
                         {isExpired
                           ? t("expired")
+                          : isScheduled
+                          ? t("scheduled")
                           : offer.isActive
                           ? t("active")
                           : t("inactive")}

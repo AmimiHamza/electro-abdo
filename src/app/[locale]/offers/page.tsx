@@ -1,21 +1,22 @@
 import { prisma } from "@/lib/prisma";
+import { offerEndsAt, runningOfferWhere } from "@/lib/offers";
 import { getTranslations } from "next-intl/server";
 import { CountdownTimer } from "@/components/ui/CountdownTimer";
 import { ProductCard } from "@/components/product/ProductCard";
 import { Tag } from "lucide-react";
 
 interface PageProps {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }
 
-export default async function OffersPage({ params }: PageProps) {
+export default async function OffersPage(props: PageProps) {
+  const params = await props.params;
   const { locale } = params;
   const t = await getTranslations({ locale, namespace: "offers" });
 
-  const now = new Date();
   const offers = await prisma.offer
     .findMany({
-      where: { isActive: true, endDate: { gt: now } },
+      where: runningOfferWhere(),
       orderBy: { endDate: "asc" },
     })
     .catch(() => []);
@@ -58,7 +59,7 @@ export default async function OffersPage({ params }: PageProps) {
       ) : (
         <div className="space-y-12">
           {offersWithProducts.map(({ offer, products }) => {
-            const endDate = offer.endDate instanceof Date ? offer.endDate.toISOString() : String(offer.endDate);
+            const endDate = offerEndsAt(offer.endDate).toISOString();
             const serialized = products.map((p) => ({
               id: p.id,
               name_fr: p.name_fr,

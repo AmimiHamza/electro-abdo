@@ -42,7 +42,8 @@ export function ShareButton({ productName, price }: ShareButtonProps) {
 
   const handleWhatsApp = () => {
     const message = `${productName} — ${price.toLocaleString()} ${storeConfig.currency}\n${window.location.href}`;
-    window.open(whatsappUrl(storeConfig.whatsappNumber, message), "_blank");
+    // No phone number: WhatsApp lets the customer pick one of their own contacts
+    window.open(whatsappUrl("", message), "_blank");
     setOpen(false);
   };
 
