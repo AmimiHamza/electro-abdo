@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Restores a shop backup (database + uploaded photos).
+#   electroabdo-restore --test FILE   into a temporary database, then removes it
+#   electroabdo-restore --live FILE   REPLACES the live shop's data
+# Backups: /var/backups/electroabdo and /mnt/box/electroabdo-backups
+set -euo pipefail
+umask 077
+mode=${1:-}; file=${2:-}
+[[ $mode =~ ^--(test|live)$ && -f $file ]] || { sed -n '2,5p' "$0"; exit 2; }
+
+PG=/opt/electroabdo-pg/root/usr/lib/postgresql/18/bin
+export LD_LIBRARY_PATH=/opt/electroabdo-pg/root/usr/lib/x86_64-linux-gnu
+export PGHOST=/run/electroabdo-db PGPORT=5433 PGUSER=postgres
+UPLOADS=/var/lib/electroabdo/uploads
+cd /
+
+tmp=$(mktemp -d)
+scratch=electroabdo_restore_test
+cleanup() {
+  rm -rf "$tmp"
+  "$PG/dropdb" --if-exists "$scratch" 2>/dev/null || true
+}
+trap cleanup EXIT
+
+restore_into() {
+  "$PG/pg_restore" -d "$1" --clean --if-exists --no-owner --role=electroabdo \
+    --single-transaction --exit-on-error "$tmp/db.dump"
+}
+
+tar -xzf "$file" -C "$tmp"
+# Always try it on a temporary database first
+"$PG/dropdb" --if-exists "$scratch" 2>/dev/null
+"$PG/createdb" -O electroabdo "$scratch"
+restore_into "$scratch"
+products=$("$PG/psql" -d "$scratch" -Atc 'select count(*) from "Product"')
+admins=$("$PG/psql" -d "$scratch" -Atc 'select count(*) from "AdminUser"')
+[ "$admins" -gt 0 ] || { echo "ERROR: backup has no admin account" >&2; exit 1; }
+echo "restore test ok: $products products, $admins admin, $(find "$tmp/uploads" -type f | wc -l) photos"
+[ "$mode" = --live ] || exit 0
+
+read -rp "Replace the LIVE shop data with this backup? Type yes: " answer
+[ "$answer" = yes ] || { echo "Cancelled, nothing changed."; exit 1; }
+/usr/local/sbin/electroabdo-backup # the current state, in case this was a mistake
+systemctl stop electroabdo
+trap 'systemctl start electroabdo; cleanup' EXIT
+restore_into electroabdo
+# Photos are added back; newer ones are kept
+cp -a "$tmp/uploads/." "$UPLOADS/"
+chown -R electroabdo:electroabdo "$UPLOADS"
+echo "Live shop restored."

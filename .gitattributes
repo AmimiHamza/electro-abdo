@@ -1,0 +1,2 @@
+# Server scripts must keep Unix line endings
+deploy/** text eol=lf

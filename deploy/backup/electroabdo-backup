@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Nightly backup of the shop's database and uploaded photos, run by
+# electroabdo-backup.timer. Every backup is test-restored before it counts.
+# Keeps 7 days on the VPS and 60 days on the Hetzner storage box.
+set -euo pipefail
+umask 077
+
+PG=/opt/electroabdo-pg/root/usr/lib/postgresql/18/bin
+export LD_LIBRARY_PATH=/opt/electroabdo-pg/root/usr/lib/x86_64-linux-gnu
+LOCAL_DIR=/var/backups/electroabdo
+BOX=/mnt/box
+REMOTE_DIR=$BOX/electroabdo-backups
+cd /
+
+name="shop-$(date -u +%Y%m%d-%H%M%S).tar.gz"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+install -d -m 700 "$LOCAL_DIR"
+
+"$PG/pg_dump" -h /run/electroabdo-db -p 5433 -U postgres -Fc -n public -f "$tmp/db.dump" electroabdo
+tar -czf "$tmp/$name" -C "$tmp" db.dump -C /var/lib/electroabdo uploads
+/usr/local/sbin/electroabdo-restore --test "$tmp/$name"
+mv "$tmp/$name" "$LOCAL_DIR/$name"
+find "$LOCAL_DIR" -name 'shop-*.tar.gz' -mtime +7 -delete
+echo "local: $LOCAL_DIR/$name ($(du -h "$LOCAL_DIR/$name" | cut -f1))"
+
+# Never write into the empty mount point if the storage box is not mounted
+if ! mountpoint -q "$BOX"; then
+  echo "ERROR: $BOX is not mounted; backup kept locally only." >&2
+  exit 1
+fi
+mkdir -p "$REMOTE_DIR"
+cp "$LOCAL_DIR/$name" "$REMOTE_DIR/$name"
+cmp "$LOCAL_DIR/$name" "$REMOTE_DIR/$name"
+find "$REMOTE_DIR" -name 'shop-*.tar.gz' -mtime +60 -delete
+echo "storage box: $REMOTE_DIR/$name"

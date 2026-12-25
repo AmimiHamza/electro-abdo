@@ -1,0 +1,26 @@
+# Private Postgres for the shop, run from its own folder in /opt/electroabdo-pg.
+[Unit]
+Description=ElectroAbdo database
+After=network.target
+
+[Service]
+Type=notify
+User=electroabdo-db
+Group=electroabdo-db
+RuntimeDirectory=electroabdo-db
+Environment=LD_LIBRARY_PATH=/opt/electroabdo-pg/root/usr/lib/x86_64-linux-gnu
+ExecStart=/opt/electroabdo-pg/root/usr/lib/postgresql/18/bin/postgres -D /var/lib/electroabdo-db/data
+ExecReload=/bin/kill -HUP $MAINPID
+KillSignal=SIGINT
+TimeoutStopSec=60
+Restart=on-failure
+RestartSec=5
+MemoryMax=400M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/electroabdo-db
+
+[Install]
+WantedBy=multi-user.target

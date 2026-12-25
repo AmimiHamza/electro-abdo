@@ -1,0 +1,11 @@
+[Unit]
+Description=ElectroAbdo: nightly backup
+
+[Timer]
+OnCalendar=*-*-* 02:45:00 UTC
+RandomizedDelaySec=10min
+# Run at the next boot if the server was off
+Persistent=true
+
+[Install]
+WantedBy=timers.target
