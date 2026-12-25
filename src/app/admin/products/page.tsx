@@ -30,10 +30,11 @@ async function getProducts(search: string, page: number) {
 }
 
 interface PageProps {
-  searchParams: { search?: string; page?: string };
+  searchParams: Promise<{ search?: string; page?: string }>;
 }
 
-export default async function ProductsPage({ searchParams }: PageProps) {
+export default async function ProductsPage(props: PageProps) {
+  const searchParams = await props.searchParams;
   const search = searchParams.search || "";
   const page = parseInt(searchParams.page || "1");
   const { products, total, totalPages } = await getProducts(search, page).catch(() => ({

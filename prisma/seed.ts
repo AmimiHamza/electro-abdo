@@ -1,3 +1,4 @@
+import "./preflight"; // must stay first: stops on remote databases
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
@@ -19,11 +20,11 @@ async function main() {
   await prisma.adminUser.deleteMany();
 
   // ── Admin User ─────────────────────────────────────────────────────────────
-  const hashedPassword = await bcrypt.hash("admin123", 10);
+  const hashedPassword = await bcrypt.hash(process.env.SEED_ADMIN_PASSWORD!, 10);
   await prisma.adminUser.create({
     data: { username: "admin", password: hashedPassword },
   });
-  console.log("✅ Admin user created (username: admin, password: admin123)");
+  console.log("✅ Admin user created (username: admin)");
 
   // ── Categories ─────────────────────────────────────────────────────────────
   const categories = await Promise.all([
@@ -810,7 +811,7 @@ async function main() {
   console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
   console.log("Admin credentials:");
   console.log("  Username: admin");
-  console.log("  Password: admin123");
+  console.log("  Password: the SEED_ADMIN_PASSWORD you set");
   console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
 }
 

@@ -1,10 +1,14 @@
 import { prisma } from "@/lib/prisma";
+import { runningOfferWhere } from "@/lib/offers";
 import { DashboardClient } from "./DashboardClient";
+
+// Read live data on every request instead of freezing it at build time
+export const dynamic = "force-dynamic";
 
 async function getStats() {
   const [totalProducts, activeOffers, totalCategories, viewsAgg, recentLogs] = await Promise.all([
     prisma.product.count(),
-    prisma.offer.count({ where: { isActive: true, endDate: { gt: new Date() } } }),
+    prisma.offer.count({ where: runningOfferWhere() }),
     prisma.category.count(),
     prisma.product.aggregate({ _sum: { viewCount: true } }),
     prisma.activityLog.findMany({ orderBy: { createdAt: "desc" }, take: 10 }),

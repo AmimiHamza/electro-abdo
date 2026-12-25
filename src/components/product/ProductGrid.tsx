@@ -1,3 +1,5 @@
+"use client";
+
 import { motion } from "framer-motion";
 import { ProductCard, ProductCardData } from "@/components/product/ProductCard";
 import { ProductGridSkeleton } from "@/components/ui/Skeleton";

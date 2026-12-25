@@ -30,7 +30,7 @@ export function SearchBar({ locale, onClose }: SearchBarProps) {
   const [activeIndex, setActiveIndex] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const debounceRef = useRef<ReturnType<typeof setTimeout>>();
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const nameKey = `name_${locale}` as keyof SearchProduct;
 

@@ -5,10 +5,11 @@ import { parseSpecs } from "@/lib/utils";
 import { ProductHeader } from "../../new/ProductHeader";
 
 interface PageProps {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
-export default async function EditProductPage({ params }: PageProps) {
+export default async function EditProductPage(props: PageProps) {
+  const params = await props.params;
   const [product, categories] = await Promise.all([
     prisma.product
       .findUnique({

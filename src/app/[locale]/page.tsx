@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { offerEndsAt, runningOfferWhere } from "@/lib/offers";
 import { HeroCarousel } from "@/components/home/HeroCarousel";
 import { CategoriesGrid } from "@/components/home/CategoriesGrid";
 import { OffersSection } from "@/components/home/OffersSection";
@@ -10,11 +11,10 @@ import { Testimonials } from "@/components/home/Testimonials";
 import type { Metadata } from "next";
 import { storeConfig } from "@/config/store.config";
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { locale: string };
+export async function generateMetadata(props: {
+  params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
+  const params = await props.params;
   const { locale } = params;
   return {
     title: storeConfig.storeName,
@@ -24,11 +24,10 @@ export async function generateMetadata({
   };
 }
 
-export default async function HomePage({
-  params,
-}: {
-  params: { locale: string };
+export default async function HomePage(props: {
+  params: Promise<{ locale: string }>;
 }) {
+  const params = await props.params;
   const { locale } = params;
 
   // Fetch all homepage data in parallel
@@ -64,7 +63,7 @@ export default async function HomePage({
 
     prisma.offer
       .findMany({
-        where: { isActive: true, endDate: { gt: new Date() } },
+        where: runningOfferWhere(),
         take: 3,
         orderBy: { createdAt: "desc" },
       })
@@ -140,7 +139,7 @@ export default async function HomePage({
         title_ar: offer.title_ar,
         title_en: offer.title_en,
         discount: offer.discount,
-        endDate: offer.endDate.toISOString(),
+        endDate: offerEndsAt(offer.endDate).toISOString(),
         products: products.map((p) => ({
           id: p.id,
           name_fr: p.name_fr,

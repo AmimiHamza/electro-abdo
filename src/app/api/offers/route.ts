@@ -1,13 +1,11 @@
 import { prisma } from "@/lib/prisma";
+import { offerEndsAt, runningOfferWhere } from "@/lib/offers";
 import { NextResponse } from "next/server";
 
 export async function GET() {
   try {
     const offers = await prisma.offer.findMany({
-      where: {
-        isActive: true,
-        endDate: { gt: new Date() },
-      },
+      where: runningOfferWhere(),
       orderBy: { createdAt: "desc" },
     });
 
@@ -15,7 +13,7 @@ export async function GET() {
       offers.map((o) => ({
         ...o,
         startDate: o.startDate.toISOString(),
-        endDate: o.endDate.toISOString(),
+        endDate: offerEndsAt(o.endDate).toISOString(),
         createdAt: o.createdAt.toISOString(),
       }))
     );

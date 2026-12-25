@@ -645,7 +645,7 @@ Also seed:
 - 5 testimonials
 - 6 FAQ entries (about delivery, payment, returns, warranty)
 - 1 announcement ("Free delivery on orders above 500 DH!")
-- 1 admin user (username: admin, password: admin123 — hashed)
+- 1 admin user (username: admin, password from SEED_ADMIN_PASSWORD — hashed)
 - 5 activity log entries
 
 Add "npm run seed" script to package.json.
@@ -762,7 +762,7 @@ npx prisma db push
 npm run seed
 npm run dev
 # Visit http://localhost:3000
-# Admin: http://localhost:3000/admin (admin / admin123)
+# Admin: http://localhost:3000/admin (admin / your SEED_ADMIN_PASSWORD)
 ```
 
 To switch clients: edit `src/config/store.config.ts` and `npm run reset`.

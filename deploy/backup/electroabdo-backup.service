@@ -1,0 +1,10 @@
+[Unit]
+Description=ElectroAbdo: back up the database and photos
+After=network-online.target electroabdo-db.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/electroabdo-backup
+TimeoutStartSec=30min
+Nice=10
+IOSchedulingClass=idle

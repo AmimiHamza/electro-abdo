@@ -62,13 +62,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function LocaleLayout({
-  children,
-  params,
-}: {
+export default async function LocaleLayout(props: {
   children: React.ReactNode;
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
+  const { children } = props;
+  const params = await props.params;
   const { locale } = params;
 
   if (!locales.includes(locale as (typeof locales)[number])) {

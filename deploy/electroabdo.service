@@ -1,0 +1,27 @@
+[Unit]
+Description=ElectroAbdo shop (electroabdo.pxrhub.online)
+After=network.target electroabdo-db.service
+Wants=electroabdo-db.service
+
+[Service]
+Type=simple
+User=electroabdo
+Group=electroabdo
+WorkingDirectory=/opt/electroabdo/app
+Environment=NODE_ENV=production
+Environment=NEXT_TELEMETRY_DISABLED=1
+Environment=HOME=/var/lib/electroabdo
+EnvironmentFile=/etc/electroabdo/env
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 4200
+Restart=always
+RestartSec=5
+MemoryMax=700M
+NoNewPrivileges=true
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/electroabdo/app/.next /var/lib/electroabdo
+
+[Install]
+WantedBy=multi-user.target

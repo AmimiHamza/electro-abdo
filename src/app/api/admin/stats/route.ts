@@ -1,7 +1,12 @@
 import { prisma } from "@/lib/prisma";
+import { runningOfferWhere } from "@/lib/offers";
 import { NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/requireAdmin";
 
 export async function GET() {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const [
       totalProducts,
@@ -11,7 +16,7 @@ export async function GET() {
       recentLogs,
     ] = await Promise.all([
       prisma.product.count(),
-      prisma.offer.count({ where: { isActive: true, endDate: { gt: new Date() } } }),
+      prisma.offer.count({ where: runningOfferWhere() }),
       prisma.category.count(),
       prisma.product.aggregate({ _sum: { viewCount: true } }),
       prisma.activityLog.findMany({ orderBy: { createdAt: "desc" }, take: 10 }),

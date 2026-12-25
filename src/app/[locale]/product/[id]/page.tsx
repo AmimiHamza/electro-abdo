@@ -12,10 +12,11 @@ import { ViewTracker } from "@/components/product/ViewTracker";
 import { parseSpecs } from "@/lib/utils";
 
 interface PageProps {
-  params: { locale: string; id: string };
+  params: Promise<{ locale: string; id: string }>;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
+  const params = await props.params;
   const product = await prisma.product
     .findUnique({
       where: { id: params.id },
@@ -58,7 +59,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function ProductPage({ params }: PageProps) {
+export default async function ProductPage(props: PageProps) {
+  const params = await props.params;
   const { locale, id } = params;
   const t = await getTranslations({ locale, namespace: "product" });
   const tNav = await getTranslations({ locale, namespace: "nav" });
